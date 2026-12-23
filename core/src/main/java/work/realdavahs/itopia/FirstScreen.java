@@ -4,6 +4,13 @@ import com.badlogic.gdx.Screen;
 
 /** First screen of the application. Displayed after the application is created. */
 public class FirstScreen implements Screen {
+
+    public Itopia game;
+
+    public FirstScreen(Itopia game) {
+        this.game = game;
+    }
+
     @Override
     public void show() {
         // Prepare your screen here.
@@ -11,7 +18,12 @@ public class FirstScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        // Draw your screen here. "delta" is the time since last render in seconds.
+
+        game.spriteBatch.begin();
+
+        game.spriteBatch.draw(game.tilesAtlasTexture, 0, 0);
+        game.spriteBatch.end();
+
     }
 
     @Override
