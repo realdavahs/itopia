@@ -7,6 +7,10 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+// TODO:
+// * Implement marching square autotiling when drawing a tile based on adjacency query on the 2d array
+// * Redefine the array filling algorithm with perlin noise
+
 /** First screen of the application. Displayed after the application is created. */
 public class World implements Screen {
 
@@ -16,12 +20,32 @@ public class World implements Screen {
 
     public Texture skyBackgroundTexture;
 
+    public int worldWidth, worldHeight;
+    private final int[][] tiles;
+
     public World(Itopia game, int worldWidth, int worldHeight) {
+
         this.game = game;
+
+        this.worldWidth = worldWidth;
+        this.worldHeight = worldHeight;
+
+        tiles = new int[worldHeight][worldWidth];
+
+        populateTiles();
+
         this.viewport = new FitViewport(worldWidth, worldHeight);
         this.tilesAtlas = TilesAtlas.load();
 
         skyBackgroundTexture = new Texture("backgrounds/sky_night.jpg");
+    }
+
+    private void populateTiles() {
+        for (int y = 0; y < 3; y++) {
+            for (int x = 0; x < worldWidth; x++) {
+                tiles[y][x] = 1;
+            }
+        }
     }
 
     @Override
@@ -46,17 +70,27 @@ public class World implements Screen {
             this.viewport.getWorldHeight()
         );
 
-        TileAtlasData dirt = tilesAtlas.getTileAtlasData(1);
+        for (int y = 0; y < worldHeight; y++) {
+            for (int x = 0; x < worldWidth; x++) {
+                TileAtlasData tile = tilesAtlas.getTileAtlasData(tiles[y][x]);
 
-        game.spriteBatch.draw(
-            tilesAtlas.texture,
-            0, 0,
-            1, 1,
-            tilesAtlas.regionWidth * dirt.x,
-            tilesAtlas.regionHeight * dirt.y,
-            tilesAtlas.regionWidth, tilesAtlas.regionHeight,
-            false, false
-        );
+                if (!tile.isVisible) {
+                    continue;
+                }
+
+                game.spriteBatch.draw(
+                    tilesAtlas.texture,
+                    x, y,
+                    1, 1,
+                    tilesAtlas.regionWidth * tile.x,
+                    tilesAtlas.regionHeight * tile.y,
+                    tilesAtlas.regionWidth,
+                    tilesAtlas.regionHeight,
+                    false, false
+                );
+
+            }
+        }
 
         game.spriteBatch.end();
 
