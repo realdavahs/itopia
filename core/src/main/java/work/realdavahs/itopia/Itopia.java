@@ -1,21 +1,28 @@
 package work.realdavahs.itopia;
 
 import com.badlogic.gdx.Game;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Itopia extends Game {
 
-    public Texture tilesAtlasTexture;
+    public static final int DEFAULT_WORLD_WIDTH = 20;
+    public static final int DEFAULT_WORLD_HEIGHT = 16;
+
     public SpriteBatch spriteBatch;
 
     @Override
     public void create() {
-
         spriteBatch = new SpriteBatch();
-        tilesAtlasTexture = new Texture("atlases/default/tiles/texture.png");
+        setScreen(new World(this, DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT));
+    }
 
-        setScreen(new FirstScreen(this));
+    @Override
+    public void dispose() {
+        super.dispose();
+        if (screen != null) {
+            screen.dispose();
+        }
+        spriteBatch.dispose();
     }
 }
