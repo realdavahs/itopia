@@ -32,5 +32,7 @@ public class Itopia extends Game {
             screen.dispose();
         }
         spriteBatch.dispose();
+        skyBackgroundTexture.dispose();
+        tilesAtlas.dispose();
     }
 }

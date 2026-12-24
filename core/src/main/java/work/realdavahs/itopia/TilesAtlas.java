@@ -2,10 +2,11 @@ package work.realdavahs.itopia;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 
-public class TilesAtlas {
+public class TilesAtlas implements Disposable {
 
     public static final String PARENT_DIR = "atlases/tiles";
     public static final String DATA_FILENAME = "data.json";
@@ -89,5 +90,10 @@ public class TilesAtlas {
 
     public TileAtlasData getTileAtlasData(int id) {
         return tiles[id];
+    }
+
+    @Override
+    public void dispose() {
+        texture.dispose();
     }
 }
