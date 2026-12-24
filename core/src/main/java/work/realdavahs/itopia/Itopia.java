@@ -14,7 +14,7 @@ public class Itopia extends Game {
     @Override
     public void create() {
         spriteBatch = new SpriteBatch();
-        setScreen(new World(this, DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT));
+        setScreen(new WorldScreen(this, DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT));
     }
 
     @Override
