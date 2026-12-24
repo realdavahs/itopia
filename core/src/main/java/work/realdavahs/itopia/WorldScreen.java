@@ -2,7 +2,6 @@ package work.realdavahs.itopia;
 
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -10,7 +9,6 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 // TODO:
 // * Redefine the array filling algorithm with perlin noise
 
-/** First screen of the application. Displayed after the application is created. */
 public class WorldScreen implements Screen {
 
     public Itopia game;
@@ -18,18 +16,12 @@ public class WorldScreen implements Screen {
     private final World world;
     public Viewport viewport;
 
-    public TilesAtlas tilesAtlas;
-    public Texture skyBackgroundTexture;
-
-    public WorldScreen(Itopia game, int worldWidth, int worldHeight) {
+    public WorldScreen(Itopia game, int worldWidth, int worldHeight, World world) {
 
         this.game = game;
 
-        this.world = World.generate(worldWidth, worldHeight);
+        this.world = world;
         this.viewport = new FitViewport(worldWidth, worldHeight);
-
-        this.tilesAtlas = TilesAtlas.load();
-        skyBackgroundTexture = new Texture("backgrounds/sky_night.jpg");
     }
 
     @Override
@@ -48,7 +40,7 @@ public class WorldScreen implements Screen {
 
         game.spriteBatch.begin();
 
-        game.spriteBatch.draw(skyBackgroundTexture,
+        game.spriteBatch.draw(game.skyBackgroundTexture,
             0, 0,
             this.viewport.getWorldWidth(),
             this.viewport.getWorldHeight()
@@ -57,7 +49,7 @@ public class WorldScreen implements Screen {
         // Render each tile in the world
         for (int y = 0; y < world.height; y++) {
             for (int x = 0; x < world.width; x++) {
-                TileAtlasData tile = tilesAtlas.getTileAtlasData(world.getTileId(x, y));
+                TileAtlasData tile = game.tilesAtlas.getTileAtlasData(world.getTileId(x, y));
 
                 if (!tile.isVisible) {
                     continue;
@@ -78,13 +70,13 @@ public class WorldScreen implements Screen {
                 }
 
                 game.spriteBatch.draw(
-                    tilesAtlas.texture,
+                    game.tilesAtlas.texture,
                     x, y,
                     1, 1,
-                    tilesAtlas.regionWidth * col,
-                    tilesAtlas.regionHeight * row,
-                    tilesAtlas.regionWidth,
-                    tilesAtlas.regionHeight,
+                    game.tilesAtlas.regionWidth * col,
+                    game.tilesAtlas.regionHeight * row,
+                    game.tilesAtlas.regionWidth,
+                    game.tilesAtlas.regionHeight,
                     false, false
                 );
 
