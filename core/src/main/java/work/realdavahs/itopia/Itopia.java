@@ -20,7 +20,7 @@ public class Itopia extends Game {
         skyBackgroundTexture = new Texture("backgrounds/sky_night.jpg");
         tilesAtlas = TilesAtlas.load();
 
-        World world = World.generate(DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT);
+        World world = new World(DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT, "Itopia");
         WorldScreen screen = new WorldScreen(this, DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT, world);
         setScreen(screen);
     }

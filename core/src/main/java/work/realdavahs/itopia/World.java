@@ -1,33 +1,47 @@
 package work.realdavahs.itopia;
 
-import com.badlogic.gdx.math.MathUtils;
+import work.realdavahs.itopia.random.Noise1D;
+import work.realdavahs.itopia.random.PerlinNoise1D;
+import work.realdavahs.itopia.random.Seeds;
 
 public class World {
+
     public final int width;
     public final int height;
 
+    public final String name;
+    public final long seed;
+
+    private final Noise1D heightNoise;
+
     private final int[][] tiles;
 
-    private World(int width, int height, int[][] tiles) {
+    public World(int width, int height, String name) {
         this.width = width;
         this.height = height;
-        this.tiles = tiles;
+        this.name = name;
+        seed = Seeds.fromString(name);
+
+        heightNoise = new PerlinNoise1D(seed);
+
+        // initialize world full of air tiles
+        tiles = new int[height][width];
+
+        generateTiles();
     }
 
-    public static World generate(int width, int height) {
+    private void generateTiles() {
 
-        int[][] tiles = new int[height][width];
+        float terrainBase = height / 3.0f;
+        float terrainAmplitude = height / 4.0f;
+        float scale = 5f;
 
-        for (int y = 0; y < 3; y++) {
-            for (int x = 0; x < width; x++) {
+        for (int x = 0; x < width; x++) {
+            int h = (int)(terrainBase + terrainAmplitude * heightNoise.getNoise(x / scale));
+            for (int y = h-1; y >= 0; y--) {
                 tiles[y][x] = 1;
             }
         }
-
-        for (int x = 0; x < width; x++) {
-            tiles[3][x] = MathUtils.randomBoolean() ? 1 : 0;
-        }
-        return new World(width, height, tiles);
     }
 
     public int getTileId(int x, int y) {
@@ -49,6 +63,5 @@ public class World {
     public boolean isBottomSolid(int x, int y) {
         return y <= 0 || tiles[y-1][x] != 0;
     }
-
 
 }
