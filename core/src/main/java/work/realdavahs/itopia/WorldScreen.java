@@ -6,8 +6,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-// TODO:
-// * Redefine the array filling algorithm with perlin noise
 
 public class WorldScreen implements Screen {
 
@@ -16,12 +14,11 @@ public class WorldScreen implements Screen {
     private final World world;
     public Viewport viewport;
 
-    public WorldScreen(Itopia game, int worldWidth, int worldHeight, World world) {
+    public WorldScreen(Itopia game, String worldName) {
 
         this.game = game;
-
-        this.world = world;
-        this.viewport = new FitViewport(worldWidth, worldHeight);
+        this.world = World.load(worldName);
+        this.viewport = new FitViewport(20, 10);
     }
 
     @Override
@@ -34,7 +31,7 @@ public class WorldScreen implements Screen {
 
         ScreenUtils.clear(Color.BLACK);
 
-        viewport.apply();
+        viewport.apply(true);
 
         game.spriteBatch.setProjectionMatrix(viewport.getCamera().combined);
 

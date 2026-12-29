@@ -1,40 +1,58 @@
 package work.realdavahs.itopia;
 
+import com.badlogic.gdx.math.RandomXS128;
 import work.realdavahs.itopia.random.Noise1D;
 import work.realdavahs.itopia.random.PerlinNoise1D;
 import work.realdavahs.itopia.random.Seeds;
 
 public class World {
 
+    public final String name;
+
     public final int width;
     public final int height;
 
-    public final String name;
-    public final long seed;
-
-    private final Noise1D heightNoise;
-
     private final int[][] tiles;
 
-    public World(int width, int height, String name) {
+    private World(String name, int width, int height, int[][] tiles) {
+        this.name = name;
         this.width = width;
         this.height = height;
-        this.name = name;
-        seed = Seeds.fromString(name);
-
-        heightNoise = new PerlinNoise1D(seed);
-
-        // initialize world full of air tiles
-        tiles = new int[height][width];
-
-        generateTiles();
+        this.tiles = tiles;
     }
 
-    private void generateTiles() {
+    public static World generate(String name) {
+        long seed = Seeds.fromString(name);
+
+        RandomXS128 prng = new RandomXS128(seed);
+
+        int minimumWidth = ItopiaConfig.AVERAGE_WORLD_WIDTH - ItopiaConfig.WORLD_WIDTH_MAX_DEVIATION;
+        int width = minimumWidth + prng.nextInt(2 * ItopiaConfig.WORLD_WIDTH_MAX_DEVIATION + 1);
+
+        int minimumHeight = ItopiaConfig.AVERAGE_WORLD_HEIGHT - ItopiaConfig.WORLD_HEIGHT_MAX_DEVIATION;
+        int height = minimumHeight + prng.nextInt(2 * ItopiaConfig.WORLD_HEIGHT_MAX_DEVIATION + 1);
+
+        int[][] tiles = generateTiles(width, height, seed);
+
+        return new World(name, width, height, tiles);
+    }
+
+    public static World load(String name) {
+        // implemented soon: load the world from disk
+
+        // if the world does not exist, generate world instead
+        return generate(name);
+    }
+
+    private static int[][] generateTiles(int width, int height, long seed) {
+
+        Noise1D heightNoise = new PerlinNoise1D(seed);
 
         float terrainBase = height / 3.0f;
         float terrainAmplitude = height / 4.0f;
         float scale = 5f;
+
+        int[][] tiles = new int[height][width];
 
         for (int x = 0; x < width; x++) {
             int h = (int)(terrainBase + terrainAmplitude * heightNoise.getNoise(x / scale));
@@ -42,6 +60,8 @@ public class World {
                 tiles[y][x] = 1;
             }
         }
+
+        return tiles;
     }
 
     public int getTileId(int x, int y) {

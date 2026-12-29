@@ -7,9 +7,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Itopia extends Game {
 
-    public static final int DEFAULT_WORLD_WIDTH = 20;
-    public static final int DEFAULT_WORLD_HEIGHT = 16;
-
     public SpriteBatch spriteBatch;
     public Texture skyBackgroundTexture;
     public TilesAtlas tilesAtlas;
@@ -20,8 +17,7 @@ public class Itopia extends Game {
         skyBackgroundTexture = new Texture("backgrounds/sky_night.jpg");
         tilesAtlas = TilesAtlas.load();
 
-        World world = new World(DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT, "Itopia");
-        WorldScreen screen = new WorldScreen(this, DEFAULT_WORLD_WIDTH, DEFAULT_WORLD_HEIGHT, world);
+        WorldScreen screen = new WorldScreen(this, "Itopia");
         setScreen(screen);
     }
 
