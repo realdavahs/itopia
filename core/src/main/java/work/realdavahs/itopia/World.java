@@ -6,7 +6,7 @@ import work.realdavahs.itopia.random.Noise1D;
 import work.realdavahs.itopia.random.PerlinNoise1D;
 import work.realdavahs.itopia.random.Seeds;
 
-public class World {
+public final class World {
 
     public final String name;
 
@@ -70,6 +70,13 @@ public class World {
 
         int[][] tiles = new int[height][width];
 
+//        for (int y = 0; y < height; y++) {
+//            if (y == 4 || y == 5) continue;
+//            for (int x = 0; x < width; x++) {
+//                tiles[y][x] = 1;
+//            }
+//        }
+
         for (int x = 0; x < width; x++) {
             int h = (int)(terrainBase + terrainAmplitude * heightNoise.getNoise(x / scale));
             for (int y = h-1; y >= 0; y--) {
@@ -83,6 +90,8 @@ public class World {
     public int getTileId(int x, int y) {
         return tiles[y][x];
     }
+
+    public boolean isSolid(int x, int y) { return tiles[y][x] != 0; }
 
     public boolean isRightSolid(int x, int y) {
         return x >= (width - 1) || tiles[y][x+1] != 0;

@@ -35,15 +35,15 @@ public class WorldScreen extends ScreenAdapter {
     }
 
     private void logic(float delta) {
-        player.update(delta);
+        player.update(delta, world);
 
         // camera follows the player
         Camera camera = viewport.getCamera();
 
         // clamp the camera position so that it won't render outside the world
         camera.position.set(
-            MathUtils.clamp(player.x, VIEWPORT_WIDTH / 2, world.width - VIEWPORT_WIDTH / 2),
-            MathUtils.clamp(player.y, VIEWPORT_HEIGHT / 2, world.height - VIEWPORT_HEIGHT / 2),
+            MathUtils.clamp(player.position.x, VIEWPORT_WIDTH / 2, world.width - VIEWPORT_WIDTH / 2),
+            MathUtils.clamp(player.position.y, VIEWPORT_HEIGHT / 2, world.height - VIEWPORT_HEIGHT / 2),
             0
         );
     }
