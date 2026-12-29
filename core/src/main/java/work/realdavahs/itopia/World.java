@@ -1,6 +1,7 @@
 package work.realdavahs.itopia;
 
 import com.badlogic.gdx.math.RandomXS128;
+import com.badlogic.gdx.math.Vector2;
 import work.realdavahs.itopia.random.Noise1D;
 import work.realdavahs.itopia.random.PerlinNoise1D;
 import work.realdavahs.itopia.random.Seeds;
@@ -14,11 +15,14 @@ public class World {
 
     private final int[][] tiles;
 
-    private World(String name, int width, int height, int[][] tiles) {
+    public Vector2 spawnPoint;
+
+    private World(String name, int width, int height, int[][] tiles, Vector2 spawnPoint) {
         this.name = name;
         this.width = width;
         this.height = height;
         this.tiles = tiles;
+        this.spawnPoint = spawnPoint;
     }
 
     public static World generate(String name) {
@@ -34,7 +38,19 @@ public class World {
 
         int[][] tiles = generateTiles(width, height, seed);
 
-        return new World(name, width, height, tiles);
+        // choose randomly the world spawn x position based on world seed
+        int spawnPosX = prng.nextInt(width);
+
+        // find the first air tile bottom-up with given x position
+        int spawnPosY = 0;
+        for (int y = 0; y < height; y++) {
+            if (tiles[y][spawnPosX] == 0) {
+                spawnPosY = y;
+                break;
+            }
+        }
+
+        return new World(name, width, height, tiles, new Vector2(spawnPosX, spawnPosY));
     }
 
     public static World load(String name) {

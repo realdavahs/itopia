@@ -1,46 +1,66 @@
 package work.realdavahs.itopia;
 
-import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 
-public class WorldScreen implements Screen {
+public class WorldScreen extends ScreenAdapter {
+
+    public static final float VIEWPORT_WIDTH = 12;
+    public static final float VIEWPORT_HEIGHT = 8;
 
     public Itopia game;
-
     private final World world;
-    public Viewport viewport;
+    private final Player player;
+    private final Viewport viewport;
 
     public WorldScreen(Itopia game, String worldName) {
-
         this.game = game;
-        this.world = World.load(worldName);
-        this.viewport = new FitViewport(20, 10);
-    }
+        world = World.load(worldName);
 
-    @Override
-    public void show() {
-        // Prepare your screen here.
+        player = new Player(world.spawnPoint.x, world.spawnPoint.y);
+
+        viewport = new FitViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
     }
 
     @Override
     public void render(float delta) {
+        logic(delta);
+        draw();
+    }
 
+    private void logic(float delta) {
+        player.update(delta);
+
+        // camera follows the player
+        Camera camera = viewport.getCamera();
+
+        // clamp the camera position so that it won't render outside the world
+        camera.position.set(
+            MathUtils.clamp(player.x, VIEWPORT_WIDTH / 2, world.width - VIEWPORT_WIDTH / 2),
+            MathUtils.clamp(player.y, VIEWPORT_HEIGHT / 2, world.height - VIEWPORT_HEIGHT / 2),
+            0
+        );
+    }
+
+    private void draw() {
         ScreenUtils.clear(Color.BLACK);
 
-        viewport.apply(true);
+        viewport.apply();
 
         game.spriteBatch.setProjectionMatrix(viewport.getCamera().combined);
 
         game.spriteBatch.begin();
 
         game.spriteBatch.draw(game.skyBackgroundTexture,
-            0, 0,
-            this.viewport.getWorldWidth(),
-            this.viewport.getWorldHeight()
+            viewport.getCamera().position.x - VIEWPORT_WIDTH / 2,
+            viewport.getCamera().position.y - VIEWPORT_HEIGHT / 2,
+            VIEWPORT_WIDTH, VIEWPORT_HEIGHT
         );
 
         // Render each tile in the world
@@ -80,8 +100,9 @@ public class WorldScreen implements Screen {
             }
         }
 
-        game.spriteBatch.end();
+        player.draw(game.spriteBatch);
 
+        game.spriteBatch.end();
     }
 
     @Override
@@ -91,25 +112,5 @@ public class WorldScreen implements Screen {
         if(width <= 0 || height <= 0) return;
 
         viewport.update(width, height, true);
-    }
-
-    @Override
-    public void pause() {
-        // Invoked when your application is paused.
-    }
-
-    @Override
-    public void resume() {
-        // Invoked when your application is resumed after pause.
-    }
-
-    @Override
-    public void hide() {
-        // This method is called when another screen replaces this one.
-    }
-
-    @Override
-    public void dispose() {
-
     }
 }
