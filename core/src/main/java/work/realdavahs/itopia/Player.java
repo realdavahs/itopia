@@ -14,6 +14,7 @@ public class Player {
     public static final float HEIGHT = 1;
 
     public static final float JUMP_POWER = 10;
+    public static final float FALL_ACCELERATION = 20;
 
     public static final float SPEED = 4;
 
@@ -39,11 +40,11 @@ public class Player {
     // hardcoded axis-aligned bounding box (AABB)
     public void update(float delta, World world) {
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && !isAirborne(world)) {
             velocity.y += JUMP_POWER;
         }
 
-        velocity.y -= 10 * delta;
+        velocity.y -= FALL_ACCELERATION * delta;
         float dy = velocity.y * delta;
 
         // try applying the vertical movement
@@ -84,6 +85,11 @@ public class Player {
             world.isSolid(MathUtils.ceil(position.x + aabb.x + aabb.width - 1), MathUtils.floor(position.y + aabb.y)) ||
             world.isSolid(MathUtils.floor(position.x + aabb.x), MathUtils.ceil(position.y + aabb.y + aabb.height - 1)) ||
             world.isSolid(MathUtils.ceil(position.x + aabb.x + aabb.width - 1), MathUtils.ceil(position.y + aabb.y + aabb.height - 1));
+    }
+
+    private boolean isAirborne(World world) {
+        return !world.isSolid(MathUtils.floor(position.x + aabb.x), MathUtils.ceil(position.y + aabb.y - 1))
+            && !world.isSolid(MathUtils.ceil(position.x + aabb.x + aabb.width - 1), MathUtils.ceil(position.y + aabb.y - 1));
     }
 
     public void draw(SpriteBatch spriteBatch) {
