@@ -2,13 +2,15 @@ package work.realdavahs.itopia;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Disposable;
 
-public class Player {
+public class Player implements Disposable {
 
     public static final float WIDTH = 1;
     public static final float HEIGHT = 1;
@@ -26,12 +28,15 @@ public class Player {
 
     public final Texture texture;
 
+    public final Sound jumpSound;
+
     public boolean facingRight = true;
 
     public Player(float x, float y) {
         position.x = x;
         position.y = y;
         texture = new Texture(Gdx.files.internal("atlases/player/default/texture.png"));
+        jumpSound = Gdx.audio.newSound(Gdx.files.internal("sounds/jump.wav"));
     }
 
     // implementation gap by priority:
@@ -42,6 +47,7 @@ public class Player {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && !isAirborne(world)) {
             velocity.y += JUMP_POWER;
+            jumpSound.play(1f, MathUtils.random(1f, 1.5f), 0);
         }
 
         velocity.y -= FALL_ACCELERATION * delta;
@@ -96,5 +102,10 @@ public class Player {
         spriteBatch.draw(texture, position.x, position.y, WIDTH, HEIGHT, 0, 0, texture.getWidth(), texture.getHeight(), !facingRight, false);
     }
 
+    @Override
+    public void dispose() {
+        texture.dispose();
+        jumpSound.dispose();
+    }
 
 }

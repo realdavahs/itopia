@@ -113,4 +113,10 @@ public class WorldScreen extends ScreenAdapter {
 
         viewport.update(width, height, true);
     }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        player.dispose();
+    }
 }
