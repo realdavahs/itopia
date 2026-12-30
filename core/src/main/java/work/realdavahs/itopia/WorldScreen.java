@@ -1,8 +1,11 @@
 package work.realdavahs.itopia;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -13,6 +16,9 @@ public class WorldScreen extends ScreenAdapter {
 
     public static final float VIEWPORT_WIDTH = 12;
     public static final float VIEWPORT_HEIGHT = 8;
+
+    public static final float MIN_CAMERA_ZOOM = 0.5f;
+    public static final float MAX_CAMERA_ZOOM = 2f;
 
     public Itopia game;
     private final World world;
@@ -30,20 +36,37 @@ public class WorldScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        input(delta);
         logic(delta);
         draw();
+    }
+
+    private void input(float delta) {
+        Gdx.input.setInputProcessor(new InputAdapter() {
+            @Override
+            public boolean scrolled(float amountX, float amountY) {
+                OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
+                camera.zoom = MathUtils.clamp(camera.zoom + amountY * 2 * delta,
+                    MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, Math.min(world.width / VIEWPORT_WIDTH, world.height / VIEWPORT_HEIGHT)));
+
+                return true; //event handled
+            }
+        });
     }
 
     private void logic(float delta) {
         player.update(delta, world);
 
         // camera follows the player
-        Camera camera = viewport.getCamera();
+        OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
+
+        float effectiveViewportWidth = VIEWPORT_WIDTH * camera.zoom;
+        float effectiveViewportHeight = VIEWPORT_HEIGHT * camera.zoom;
 
         // clamp the camera position so that it won't render outside the world
         camera.position.set(
-            MathUtils.clamp(player.position.x, VIEWPORT_WIDTH / 2, world.width - VIEWPORT_WIDTH / 2),
-            MathUtils.clamp(player.position.y, VIEWPORT_HEIGHT / 2, world.height - VIEWPORT_HEIGHT / 2),
+            MathUtils.clamp(player.position.x + Player.WIDTH / 2, effectiveViewportWidth / 2, world.width - effectiveViewportWidth / 2),
+            MathUtils.clamp(player.position.y + Player.HEIGHT / 2, effectiveViewportHeight / 2, world.height - effectiveViewportHeight / 2),
             0
         );
     }
@@ -53,14 +76,19 @@ public class WorldScreen extends ScreenAdapter {
 
         viewport.apply();
 
-        game.spriteBatch.setProjectionMatrix(viewport.getCamera().combined);
+        OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
+
+        game.spriteBatch.setProjectionMatrix(camera.combined);
 
         game.spriteBatch.begin();
 
+        float effectiveViewportWidth = VIEWPORT_WIDTH * camera.zoom;
+        float effectiveViewportHeight = VIEWPORT_HEIGHT * camera.zoom;
+
         game.spriteBatch.draw(game.skyBackgroundTexture,
-            viewport.getCamera().position.x - VIEWPORT_WIDTH / 2,
-            viewport.getCamera().position.y - VIEWPORT_HEIGHT / 2,
-            VIEWPORT_WIDTH, VIEWPORT_HEIGHT
+            camera.position.x - effectiveViewportWidth / 2,
+            camera.position.y - effectiveViewportHeight / 2,
+            effectiveViewportWidth, effectiveViewportHeight
         );
 
         // Render each tile in the world
