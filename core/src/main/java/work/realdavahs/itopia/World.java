@@ -91,6 +91,10 @@ public final class World {
         return tiles[y][x];
     }
 
+    public void setTile(int x, int y, int id) {
+        tiles[y][x] = id;
+    }
+
     public boolean isSolid(int x, int y) { return tiles[y][x] != 0; }
 
     public boolean isRightSolid(int x, int y) {

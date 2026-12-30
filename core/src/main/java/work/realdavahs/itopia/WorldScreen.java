@@ -1,11 +1,13 @@
 package work.realdavahs.itopia;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -24,6 +26,8 @@ public class WorldScreen extends ScreenAdapter {
     private final Player player;
     private final Viewport viewport;
 
+    private Vector2 touchPos = new Vector2();
+
     public WorldScreen(Itopia game, String worldName) {
         this.game = game;
         world = World.load(worldName);
@@ -41,6 +45,22 @@ public class WorldScreen extends ScreenAdapter {
     }
 
     private void input(float delta) {
+
+        if (Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
+
+            // get the right click cursor position in the drawable client area
+            // invert the y direction
+            touchPos.set(Gdx.input.getX(), Gdx.input.getY());
+
+            // prevent stale gl rectangle and camera combined matrix
+            viewport.apply();
+
+            // get the cursor position in world units
+            touchPos = viewport.unproject(touchPos);
+
+            world.setTile((int)touchPos.x, (int)touchPos.y, 1);
+        }
+
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
             public boolean scrolled(float amountX, float amountY) {
