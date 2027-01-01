@@ -105,6 +105,7 @@ public final class World {
     }
 
     public boolean isSolid(int x, int y) {
+        if (isOutsideWorld(x, y)) return true;
         return tiles[y][x] != 0;
     }
 
