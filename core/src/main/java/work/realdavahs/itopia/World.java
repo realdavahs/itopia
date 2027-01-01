@@ -1,5 +1,6 @@
 package work.realdavahs.itopia;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Vector2;
 import work.realdavahs.itopia.random.Noise1D;
@@ -95,7 +96,17 @@ public final class World {
         tiles[y][x] = id;
     }
 
-    public boolean isSolid(int x, int y) { return tiles[y][x] != 0; }
+    public boolean isOutsideWorld(float x, float y) {
+        return x < 0 || x >= width || y < 0 || y >= height;
+    }
+
+    public boolean isOutsideWorld(Vector2 pos) {
+        return isOutsideWorld(pos.x, pos.y);
+    }
+
+    public boolean isSolid(int x, int y) {
+        return tiles[y][x] != 0;
+    }
 
     public boolean isRightSolid(int x, int y) {
         return x >= (width - 1) || tiles[y][x+1] != 0;
@@ -112,5 +123,4 @@ public final class World {
     public boolean isBottomSolid(int x, int y) {
         return y <= 0 || tiles[y-1][x] != 0;
     }
-
 }

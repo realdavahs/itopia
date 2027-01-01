@@ -52,13 +52,21 @@ public class WorldScreen extends ScreenAdapter {
             // invert the y direction
             touchPos.set(Gdx.input.getX(), Gdx.input.getY());
 
-            // prevent stale gl rectangle and camera combined matrix
-            viewport.apply();
+            // only proceed block placement if the touch is inside the world viewport gl rectangle
+            if (touchPos.x >= viewport.getScreenX() && touchPos.x < viewport.getScreenX() + viewport.getScreenWidth() &&
+                touchPos.y >= viewport.getScreenY() && touchPos.y < viewport.getScreenY() + viewport.getScreenHeight()) {
 
-            // get the cursor position in world units
-            touchPos = viewport.unproject(touchPos);
+                // prevent stale gl rectangle and camera combined matrix
+                viewport.apply();
 
-            world.setTile((int)touchPos.x, (int)touchPos.y, 1);
+                // get the cursor position in world units
+                touchPos = viewport.unproject(touchPos);
+
+                // prevent putting block outside of world
+                if (!world.isOutsideWorld(touchPos)) {
+                    world.setTile(MathUtils.floor(touchPos.x), MathUtils.floor(touchPos.y), 1);
+                }
+            }
         }
 
         Gdx.input.setInputProcessor(new InputAdapter() {
